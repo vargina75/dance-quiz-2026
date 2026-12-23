@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎵 География танца</title>
+<style>
+  :root{
+    --bg1:#1a1440;--bg2:#2d1b5e;--accent:#ffd166;--accent2:#8ec5ff;
+    --card:#fff;--ink:#222;--ok:#2e9e5b;--no:#d64545;
+    --court:#b48cff;--folk:#ffd166;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",system-ui,sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#fff;min-height:100vh;padding:16px;
+  }
+  .wrap{max-width:1100px;margin:0 auto;}
+  h1{text-align:center;font-size:clamp(1.4rem,4vw,2.2rem);margin-bottom:4px;}
+  .sub{text-align:center;opacity:.85;margin-bottom:18px;font-size:.95rem;}
+  .tabs{display:flex;justify-content:center;gap:10px;margin-bottom:22px;flex-wrap:wrap;}
+  .tab{
+    background:rgba(255,255,255,.12);border:2px solid transparent;color:#fff;
+    padding:10px 20px;border-radius:30px;font-size:1rem;cursor:pointer;
+    transition:.2s;font-weight:600;
+  }
+  .tab.active{background:var(--accent);color:#222;border-color:#fff;}
+  .tab:hover{transform:translateY(-2px);}
+
+  .team-h{
+    font-size:1.15rem;margin:18px 0 10px;padding:8px 14px;
+    border-radius:12px;display:inline-block;font-weight:600;
+  }
+  .team-h.court{background:rgba(180,140,255,.25);border-left:6px solid var(--court);}
+  .team-h.folk{background:rgba(255,209,102,.2);border-left:6px solid var(--folk);}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+  .card{perspective:1200px;height:230px;cursor:pointer;}
+  .inner{
+    position:relative;width:100%;height:100%;transition:transform .6s;
+    transform-style:preserve-3d;
+  }
+  .card.flipped .inner{transform:rotateY(180deg);}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;
+    padding:16px;display:flex;flex-direction:column;justify-content:center;
+    text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  .front{background:var(--card);color:var(--ink);}
+  .front .flag{font-size:2.2rem;}
+  .front .comp{font-size:.85rem;color:#777;margin-top:6px;}
+  .front .title{font-size:1.1rem;font-weight:700;margin-top:2px;}
+  .front .hint{margin-top:10px;font-size:.72rem;color:#aaa;}
+  .back{
+    background:var(--accent);color:#222;transform:rotateY(180deg);
+    text-align:left;font-size:.8rem;line-height:1.4;
+  }
+  .back b{display:block;margin-bottom:4px;font-size:.88rem;}
+  .back .row{margin-bottom:5px;}
+
+  .quiz,.mcard{background:rgba(255,255,255,.08);border-radius:16px;padding:16px;margin-bottom:14px;}
+  .q{font-weight:600;margin-bottom:10px;font-size:1.02rem;}
+  .opts{display:grid;gap:8px;}
+  .opt{
+    background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);
+    color:#fff;padding:11px 14px;border-radius:10px;cursor:pointer;
+    text-align:left;font-size:.92rem;transition:.15s;
+  }
+  .opt:hover:not(:disabled){background:rgba(255,255,255,.22);}
+  .opt.correct{background:var(--ok)!important;border-color:#fff;}
+  .opt.wrong{background:var(--no)!important;border-color:#fff;}
+  .opt:disabled{cursor:default;}
+  .expl{
+    margin-top:10px;font-size:.82rem;background:rgba(0,0,0,.25);
+    padding:10px;border-radius:8px;display:none;
+  }
+  .expl.show{display:block;}
+  .warn{margin-top:6px;font-size:.8rem;color:#ff8a8a;display:none;}
+  .warn.show{display:block;}
+
+  .result-card{
+    background:linear-gradient(135deg,#fff9e6,#fff);
+    color:#222;border-radius:20px;padding:24px;margin:18px auto;
+    max-width:520px;text-align:center;
+    box-shadow:0 12px 32px rgba(0,0,0,.4);
+    border:3px solid var(--accent);
+  }
+  .result-card .rc-title{font-size:1.1rem;color:#777;margin-bottom:6px;}
+  .result-card .rc-name{font-size:1.6rem;font-weight:700;color:var(--bg2);margin-bottom:10px;}
+  .result-card .rc-score{font-size:2.4rem;font-weight:800;color:var(--bg1);margin:10px 0;}
+  .result-card .rc-pct{font-size:1.1rem;color:#555;margin-bottom:8px;}
+  .result-card .rc-grade{font-size:1.4rem;font-weight:700;margin:10px 0;}
+  .result-card .rc-date{font-size:.85rem;color:#888;margin-top:8px;}
+  .result-card .rc-copy-hint{font-size:.75rem;color:#aaa;margin-top:12px;}
+
+  .score{
+    text-align:center;font-size:1.15rem;margin:18px 0;padding:14px;
+    background:rgba(255,255,255,.12);border-radius:14px;display:none;
+  }
+  .score.show{display:block;}
+
+  .btn{
+    display:block;margin:14px auto 0;background:var(--accent);color:#222;
+    border:none;padding:12px 28px;border-radius:30px;font-size:1rem;
+    font-weight:700;cursor:pointer;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn.copy{background:var(--accent2);}
+  .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+  .btn-row .btn{margin:0;}
+
+  .filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+  .filter-btn{
+    background:rgba(255,255,255,.12);border:2px solid transparent;color:#fff;
+    padding:8px 18px;border-radius:22px;font-size:.9rem;cursor:pointer;
+    transition:.2s;font-weight:600;
+  }
+  .filter-btn:hover{transform:translateY(-1px);}
+  .filter-btn.active{background:var(--accent2);color:#222;border-color:#fff;}
+
+  /* Поле имени — крупное и заметное */
+  .name-box{
+    background:rgba(255,255,255,.1);border-radius:16px;padding:16px;
+    margin-bottom:18px;text-align:center;
+  }
+  .name-box label{
+    display:block;font-size:1.1rem;font-weight:600;margin-bottom:10px;
+  }
+  .name-box input{
+    background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);
+    color:#fff;padding:12px 20px;border-radius:30px;font-size:1.1rem;
+    width:80%;max-width:320px;outline:none;text-align:center;
+  }
+  .name-box input:focus{border-color:var(--accent);background:rgba(255,255,255,.25);}
+  .name-box input::placeholder{color:rgba(255,255,255,.6);}
+  .name-warning{
+    color:#ff8a8a;font-size:.9rem;margin-top:8px;display:none;
+  }
+  .name-warning.show{display:block;}
+
+  .hidden{display:none;}
+  .bar{height:10px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;margin-bottom:14px;}
+  .bar>span{display:block;height:100%;background:var(--accent2);width:0;transition:.4s;}
+  .mfile{font-size:.72rem;opacity:.6;margin-top:6px;word-break:break-all;}
+  video,audio{width:100%;margin:8px 0;border-radius:10px;background:#000;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎵 География танца</h1>
+  <p class="sub">Слушание музыки · карточки (2 команды) · викторина · аудио/видео-угадайка</p>
+
+  <div class="tabs">
+    <button class="tab active" data-view="cards">📇 Карточки</button>
+    <button class="tab" data-view="quiz">❓ Викторина</button>
+    <button class="tab" data-view="listen">🎧 Угадайка</button>
+  </div>
+
+  <div id="cards"></div>
+
+  <div id="quiz" class="hidden">
+    <div class="name-box">
+      <label for="studentName">✏️ Введи своё имя и фамилию:</label>
+      <input type="text" id="studentName" placeholder="Например: Иванов Петя" autocomplete="off">
+      <div class="name-warning" id="nameWarning">⚠️ Пожалуйста, введи имя перед началом!</div>
+    </div>
+    <div class="bar"><span id="prog"></span></div>
+    <div id="quizBox"></div>
+    <div id="resultArea"></div>
+    <div class="btn-row">
+      <button class="btn copy hidden" id="copyResult">📋 Скопировать для учителя</button>
+      <button class="btn hidden" id="restart">🔄 Пройти заново</button>
+    </div>
+  </div>
+
+  <div id="listen" class="hidden">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Все (10)</button>
+      <button class="filter-btn" data-filter="audio">🔊 Аудио (6)</button>
+      <button class="filter-btn" data-filter="video">🎬 Видео (4)</button>
+    </div>
+    <div class="bar"><span id="lprog"></span></div>
+    <div id="listenBox"></div>
+    <div class="score" id="lscore"></div>
+    <div class="btn-row">
+      <button class="btn" id="lshuffle">🔀 Перемешать</button>
+      <button class="btn" id="lrestart">🔄 Заново</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ КАРТОЧКИ (10, с размерами) ============ */
+const cards=[
+ {flag:"🇫🇷",comp:"Ж.Б. Люлли",title:"Гавот",team:"court",
+  back:"<b>Франция (Прованс)</b><div class='row'>От племени горных крестьян <i>гаво</i>. Придворный танец при Людовике XIV.</div><div class='row'>Размер 2/2, чеканный, грациозный шаг.</div>"},
+ {flag:"🇫🇷",comp:"Л.Р. Боккерини",title:"Менуэт",team:"court",
+  back:"<b>Франция (Пуату)</b><div class='row'>От фр. <i>menu</i> — «маленький», <i>pas menu</i> — «мелкий шаг».</div><div class='row'>Размер 3/4, плавный, учтивый.</div>"},
+ {flag:"🇪🇸",comp:"Г.Ф. Гендель",title:"Сарабанда",team:"court",
+  back:"<b>Испания → придворная сюита</b><div class='row'>В XVI в. — быстрый «неприличный», позже медленный и торжественный.</div><div class='row'>Размер 3/4, акцент на 2-й доле — главная примета.</div>"},
+ {flag:"🇦🇹",comp:"П.И. Чайковский",title:"Вальс (Спящая красавица)",team:"court",
+  back:"<b>Австрия/Германия</b><div class='row'>От нем. <i>walzen</i> — «кружиться». Вырос из хоровода лендлер.</div><div class='row'>Размер 3/4, аккомпанемент «бум-па-па».</div>"},
+ {flag:"🇵🇱",comp:"П.И. Чайковский",title:"Полонез (Онегин)",team:"court",
+  back:"<b>Польша</b><div class='row'>От фр. <i>polonaise</i> — «польская». Изначально торжественное шествие.</div><div class='row'>Размер 3/4, церемонный шаг, «запад» на полтакта.</div>"},
+ {flag:"🇺🇸",comp:"К. Дебюсси",title:"Кукольный кейк-ук",team:"folk",
+  back:"<b>США, афроамер.</b><div class='row'>От <i>cake-walk</i> — «ходьба за пирогом»: победитель получал пирог (cake).</div><div class='row'>Размер 2/4, рваные синкопы — прообраз джаза.</div>"},
+ {flag:"🇵🇱",comp:"П.И. Чайковский",title:"Мазурка",team:"folk",
+  back:"<b>Польша</b><div class='row'>От области <i>Мазовия</i> и её жителей-мазуров.</div><div class='row'>Размер 3/4, ударение на 2-й и 3-й долях, «выбрасывание» ноги.</div>"},
+ {flag:"🇷🇺",comp:"П.И. Чайковский",title:"Камаринская",team:"folk",
+  back:"<b>Россия</b><div class='row'>От шутки «камаринский мужик» (бедняк, снимавший угол — <i>камору</i>). НЕ про комаров!</div><div class='row'>Размер 2/4, острый, «дробный» ритм русской пляски.</div>"},
+ {flag:"🇨🇿",comp:"И. Штраус",title:"Полька «Трик-трак»",team:"folk",
+  back:"<b>Чехия</b><div class='row'>От чеш. <i>půlka</i> — «полшага». «Трик-трак» по-венски = «болтовня, сплетни».</div><div class='row'>Размер 2/4, быстрый, «тараторящий» темп.</div>"},
+ {flag:"🇮🇹",comp:"Дж. Россини",title:"Неаполитанская тарантелла",team:"folk",
+  back:"<b>Италия (юг)</b><div class='row'>От города <i>Таранто</i> и паука <i>тарантула</i>: от укуса спасал бешеный танец.</div><div class='row'>Размер 6/8, вихревое кружение.</div>"}
+];
+
+const cardsBox=document.getElementById("cards");
+function renderTeam(name,team,cls){
+  const h=document.createElement("div");h.className="team-h "+cls;h.textContent=name;cardsBox.appendChild(h);
+  const g=document.createElement("div");g.className="grid";cardsBox.appendChild(g);
+  cards.filter(c=>c.team===team).forEach(c=>{
+    const el=document.createElement("div");el.className="card";
+    el.innerHTML=`<div class="inner">
+      <div class="face front">
+        <div class="flag">${c.flag}</div>
+        <div class="comp">${c.comp}</div>
+        <div class="title">${c.title}</div>
+        <div class="hint">нажми, чтобы перевернуть ↻</div>
+      </div>
+      <div class="face back">${c.back}</div>
+    </div>`;
+    el.onclick=()=>el.classList.toggle("flipped");
+    g.appendChild(el);
+  });
+}
+renderTeam("💜 Придворные танцы","court","court");
+renderTeam("💛 Народные танцы","folk","folk");
+
+/* ============ УТИЛИТА ПЕРЕМЕШИВАНИЯ ============ */
+function shuffle(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* ============ ВИКТОРИНА (16 вопросов) ============ */
+const quiz=[
+ {q:"Что буквально означает фр. <i>menu</i> в слове «менуэт»?",
+  o:["Маленький (мелкий шаг)","Медленный","Плавный","Торжественный"],a:0,
+  e:"menu — «маленький», pas menu — «мелкий шаг»."},
+ {q:"Что переводится как «ходьба за пирогом»?",
+  o:["Гавот","Кейк-ук","Мазурка","Полька"],a:1,
+  e:"cake-walk: победитель получал в награду пирог (cake)."},
+ {q:"«Камаринская» названа так, потому что это пляска...",
+  o:["Комаров","Французского крестьянина","Русского мужика (камаринского)","Польского пана"],a:2,
+  e:"От шутки «камаринский мужик» — бедняк, снимавший угол (камору)."},
+ {q:"Что значит «Трик-трак» по-венски?",
+  o:["Быстрый шаг","Звон бубенцов","Кружение","Болтовня, сплетни"],a:3,
+  e:"Tritsch-Tratsch — «болтовня, трескотня»."},
+ {q:"Название «тарантелла» связано с:",
+  o:["Городом Таранто и пауком","Немецким танцем","Французской провинцией","Итальянской оперой"],a:0,
+  e:"От города Таранто и паука тарантула."},
+ {q:"От какого слова произошло название «полька»?",
+  o:["«Польский»","«Половина» (полшага)","«Прыжок»","«Быстрый»"],a:1,
+  e:"Чеш. půlka — «половинка, полшага». Не от «Польша»!"},
+ {q:"«Мазурка» получила название от:",
+  o:["Реки Мазура","Области Мазовия","Города Краков","Фамилии танцора"],a:1,
+  e:"От мазуров — жителей Мазовии."},
+ {q:"«Вальс» происходит от немецкого глагола, означающего:",
+  o:["Прыгать","Шагать","Кружиться","Кланяться"],a:2,
+  e:"Нем. walzen — «кружиться»."},
+ {q:"«Полонез» буквально означает:",
+  o:["Торжественный","Польский (танец)","Медленный","Придворный"],a:1,
+  e:"Фр. polonaise — «польская»."},
+ {q:"Какой танец вырос из немецкого хоровода лендлер?",
+  o:["Полька","Мазурка","Гавот","Вальс"],a:3,
+  e:"Вальс произошёл от лендлера."},
+ {q:"В каком размере написана тарантелла?",
+  o:["3/4","6/8","2/4","4/4"],a:1,
+  e:"Тарантелла — стремительный 6/8."},
+ {q:"Размер вальса:",
+  o:["2/4","6/8","3/4","2/2"],a:2,
+  e:"Вальс — 3/4, аккомпанемент «бум-па-па»."},
+ {q:"Гавот Люлли написан в размере:",
+  o:["3/4","6/8","4/4","2/2"],a:3,
+  e:"Гавот — умеренный 2/2."},
+ {q:"У какого танца сильная доля подчёркнута на ВТОРОЙ доле?",
+  o:["Вальс","Гавот","Полонез","Сарабанда"],a:3,
+  e:"Сарабанда — 3/4 с акцентом на 2-й доле."},
+ {q:"Полька и камаринская — это размер:",
+  o:["3/4","2/4","6/8","2/2"],a:1,
+  e:"Обе — быстрый 2/4 (короткий приставной шаг)."},
+ {q:"Мазурка и полонез — это размер:",
+  o:["2/4","6/8","3/4","4/4"],a:2,
+  e:"Оба польских танца — 3/4."}
+];
+
+const quizBox=document.getElementById("quizBox");
+const resultArea=document.getElementById("resultArea");
+let ans=0,cor=0;
+let lastResultText="";
+
+function buildQuiz(){
+  quizBox.innerHTML="";
+  resultArea.innerHTML="";
+  ans=0;cor=0;lastResultText="";
+  document.getElementById("prog").style.width="0%";
+  document.getElementById("copyResult").classList.add("hidden");
+  document.getElementById("restart").classList.add("hidden");
+  document.getElementById("nameWarning").classList.remove("show");
+
+  quiz.forEach((it,i)=>{
+    // Создаём пары текст+правильность и перемешиваем
+    let pairs=it.o.map((text,idx)=>({text,correct:idx===it.a}));
+    pairs=shuffle(pairs);
+    
+    const d=document.createElement("div");d.className="quiz";
+    d.innerHTML=`<div class="q">${i+1}. ${it.q}</div>
+      <div class="opts">${pairs.map(p=>`<button class="opt" data-q="${i}" data-c="${p.correct?1:0}">${p.text}</button>`).join("")}</div>
+      <div class="expl" id="expl-${i}">✅ ${it.e}</div>`;
+    quizBox.appendChild(d);
+  });
+  
+  quizBox.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q,bl=b.closest(".quiz");
+    if(bl.dataset.done)return;
+    bl.dataset.done=1;ans++;
+    const os=bl.querySelectorAll(".opt");os.forEach(o=>o.disabled=true);
+    if(b.dataset.c==="1"){b.classList.add("correct");cor++;}
+    else{b.classList.add("wrong");os.forEach(o=>{if(o.dataset.c==="1")o.classList.add("correct");});}
+    document.getElementById("expl-"+i).classList.add("show");
+    document.getElementById("prog").style.width=(ans/quiz.length*100)+"%";
+    if(ans===quiz.length)showScore();
+  });
+}
+
+function showScore(){
+  const nameInput=document.getElementById("studentName");
+  const name=nameInput.value.trim();
+  
+  if(name) localStorage.setItem("danceQuizName",name);
+
+  const total=quiz.length;
+  const pct=Math.round(cor/total*100);
+  const grade=cor===total?"🏆 Отлично! Все верно!"
+            :cor>=12?"👍 Хороший результат!"
+            :cor>=8?"🙂 Неплохо, повтори карточки!"
+            :"📚 Загляни в карточки и попробуй снова!";
+
+  const now=new Date();
+  const dateStr=now.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const timeStr=now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+
+  resultArea.innerHTML=`
+    <div class="result-card" id="resultCard">
+      <div class="rc-title">🎵 География танца</div>
+      <div class="rc-name">${name||"Ученик"}</div>
+      <div class="rc-score">${cor} из ${total}</div>
+      <div class="rc-pct">${pct}% правильных ответов</div>
+      <div class="rc-grade">${grade}</div>
+      <div class="rc-date">📅 ${dateStr} · 🕐 ${timeStr}</div>
+      <div class="rc-copy-hint">Сделай скриншот или нажми «Скопировать для учителя» 👇</div>
+    </div>`;
+
+  lastResultText=
+`🎵 География танца
+Ученик: ${name||"(имя не указано)"}
+Результат: ${cor} из ${total} (${pct}%)
+Оценка: ${grade}
+Дата: ${dateStr} ${timeStr}`;
+
+  document.getElementById("copyResult").classList.remove("hidden");
+  document.getElementById("restart").classList.remove("hidden");
+  window.scrollTo({top:resultArea.offsetTop-20,behavior:"smooth"});
+}
+
+document.getElementById("copyResult").onclick=async ()=>{
+  const btn=document.getElementById("copyResult");
+  try{
+    await navigator.clipboard.writeText(lastResultText);
+    const old=btn.textContent;
+    btn.textContent="✅ Скопировано! Вставь в чат учителю";
+    btn.style.background="var(--ok)";
+    setTimeout(()=>{btn.textContent=old;btn.style.background="";},2500);
+  }catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=lastResultText;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");btn.textContent="✅ Скопировано!";}
+    catch(e2){btn.textContent="⚠️ Не удалось скопировать — сделай скриншот";}
+    document.body.removeChild(ta);
+  }
+};
+
+document.getElementById("restart").onclick=()=>{
+  buildQuiz();
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+const savedName=localStorage.getItem("danceQuizName");
+if(savedName) document.getElementById("studentName").value=savedName;
+
+buildQuiz();
+
+/* ============ УГАДАЙКА (10 файлов) ============ */
+const media=[
+ {t:"Гавот", c:"Ж.Б. Люлли", k:"video", f:"v1.mp4", o:"Франция, племя гаво; придворный танец Людовика XIV."},
+ {t:"Вальс («Спящая красавица»)", c:"П.И. Чайковский", k:"video", f:"v2.mp4", o:"Австрия/Германия; от walzen — «кружиться»."},
+ {t:"Полонез («Евгений Онегин»)", c:"П.И. Чайковский", k:"video", f:"v4.mp4", o:"Польша; торжественное шествие."},
+ {t:"Сарабанда", c:"Г.Ф. Гендель", k:"video", f:"v3.mp4", o:"Испания; акцент на 2-й доле."},
+ {t:"Менуэт", c:"Л.Р. Боккерини", k:"audio", f:"a1.mp3", o:"Франция; от menu — «маленький, мелкий шаг»."},
+ {t:"Кукольный кейк-ук", c:"К. Дебюсси", k:"audio", f:"a2.mp3", o:"США; «ходьба за пирогом»."},
+ {t:"Мазурка", c:"П.И. Чайковский", k:"audio", f:"a3.mp3", o:"Польша, Мазовия."},
+ {t:"Камаринская", c:"П.И. Чайковский", k:"audio", f:"a4.mp3", o:"Россия; «камаринский мужик»."},
+ {t:"Полька «Трик-трак»", c:"И. Штраус", k:"audio", f:"a5.mp3", o:"Чехия; «трик-трак» = болтовня."},
+ {t:"Неаполитанская тарантелла", c:"Дж. Россини", k:"audio", f:"a6.mp3", o:"Италия; Таранто, паук тарантул."}
+];
+
+const allTitles = media.map(m => m.t);
+let currentMedia = [...media];
+
+function updateFilterLabels(){
+  const nA=media.filter(m=>m.k==="audio").length;
+  const nV=media.filter(m=>m.k==="video").length;
+  document.querySelector('[data-filter="all"]').textContent=`Все (${media.length})`;
+  document.querySelector('[data-filter="audio"]').textContent=`🔊 Аудио (${nA})`;
+  document.querySelector('[data-filter="video"]').textContent=`🎬 Видео (${nV})`;
+}
+function applyFilter(filter){
+  currentMedia = filter==="all" ? [...media] : media.filter(m=>m.k===filter);
+  currentMedia = shuffle(currentMedia);
+  document.querySelectorAll(".filter-btn").forEach(b=>{
+    b.classList.toggle("active", b.dataset.filter===filter);
+  });
+  buildListen();
+}
+
+const listenBox=document.getElementById("listenBox");
+let lans=0,lcor=0;
+function buildListen(){
+  listenBox.innerHTML="";lans=0;lcor=0;
+  document.getElementById("lscore").classList.remove("show");
+  document.getElementById("lprog").style.width="0%";
+  currentMedia.forEach((m,i)=>{
+    let opts=shuffle(allTitles.filter(x=>x!==m.t)).slice(0,3);
+    opts.push(m.t); opts=shuffle(opts);
+    const d=document.createElement("div");d.className="mcard";
+    const player=m.k==="video"
+      ? `<video controls preload="none" src="${m.f}"></video>`
+      : `<audio controls preload="none" src="${m.f}"></audio>`;
+    d.innerHTML=`
+      <div class="q">${i+1}. Что это за танец? (${m.k==="video"?"🎬 видео":"🔊 аудио"})</div>
+      ${player}
+      <div class="mfile">файл: ${decodeURIComponent(m.f)}</div>
+      <div class="warn" id="lwarn-${i}">⚠️ Файл не найден — проверьте имя файла.</div>
+      <div class="opts">${opts.map(o=>`<button class="opt" data-i="${i}" data-o="${o}">${o}</button>`).join("")}</div>
+      <div class="expl" id="lexp-${i}">✅ <b>${m.c}</b> — ${m.o}</div>`;
+    listenBox.appendChild(d);
+    const el=d.querySelector("video,audio");
+    el.addEventListener("error",()=>document.getElementById("lwarn-"+i).classList.add("show"));
+  });
+  listenBox.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,bl=b.closest(".mcard");
+    if(bl.dataset.done)return;
+    bl.dataset.done=1;lans++;
+    const os=bl.querySelectorAll(".opt");os.forEach(o=>o.disabled=true);
+    if(b.dataset.o===currentMedia[i].t){b.classList.add("correct");lcor++;}
+    else{b.classList.add("wrong");os.forEach(o=>{if(o.dataset.o===currentMedia[i].t)o.classList.add("correct");});}
+    document.getElementById("lexp-"+i).classList.add("show");
+    document.getElementById("lprog").style.width=(lans/currentMedia.length*100)+"%";
+    if(lans===currentMedia.length)showLScore();
+  });
+}
+function showLScore(){
+  const s=document.getElementById("lscore");
+  const n=currentMedia.length;
+  let m=lcor===n?"🏆 Все угаданы!"
+      :lcor>=Math.ceil(n*0.7)?"👍 Отличный слух!"
+      :lcor>=Math.ceil(n*0.4)?"🙂 Неплохо!"
+      :"📚 Повтори карточки!";
+  s.innerHTML=`Угадано: <b>${lcor}</b> из <b>${n}</b><br>${m}`;
+  s.classList.add("show");
+}
+document.getElementById("lshuffle").onclick=()=>{currentMedia=shuffle(currentMedia);buildListen();window.scrollTo({top:0,behavior:"smooth"});};
+document.getElementById("lrestart").onclick=()=>{buildListen();window.scrollTo({top:0,behavior:"smooth"});};
+document.querySelectorAll(".filter-btn").forEach(b=>b.onclick=()=>applyFilter(b.dataset.filter));
+
+updateFilterLabels();
+applyFilter("all");
+
+/* ============ ВКЛАДКИ ============ */
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  const v=t.dataset.view;
+  document.getElementById("cards").classList.toggle("hidden",v!=="cards");
+  document.getElementById("quiz").classList.toggle("hidden",v!=="quiz");
+  document.getElementById("listen").classList.toggle("hidden",v!=="listen");
+});
+</script>
+</body>
+</html>
